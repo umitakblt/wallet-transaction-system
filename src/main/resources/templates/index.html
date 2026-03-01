@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head('Dashboard - WalletPay')}"></head>
+
+<body>
+
+    <nav th:replace="~{layout :: navbar}"></nav>
+
+    <div class="container">
+        <div th:replace="~{layout :: alerts}"></div>
+
+        <div class="dashboard-grid">
+
+            <!-- Sidebar Actions -->
+            <div>
+                <div class="card">
+                    <h3 class="card-title">Create Wallet</h3>
+                    <form th:action="@{/web/wallets}" method="post" th:object="${newWallet}">
+                        <div class="form-group">
+                            <label class="form-label">Owner Name</label>
+                            <input type="text" class="form-control" th:field="*{ownerName}" placeholder="e.g. John Doe"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Currency</label>
+                            <select class="form-control" th:field="*{currency}">
+                                <option value="TL">TL (Turkish Lira)</option>
+                                <option value="USD">USD (US Dollar)</option>
+                                <option value="EUR">EUR (Euro)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Wallet</button>
+                    </form>
+                </div>
+
+                <a th:href="@{/web/transfers}" class="btn btn-secondary"
+                    style="width: 100%; text-align: center; display: block; padding: 1rem;">
+                    Make a Transfer &rarr;
+                </a>
+            </div>
+
+            <!-- Main Content -->
+            <div>
+                <h2 style="margin-bottom: 1.5rem; color: var(--dark);">All Wallets</h2>
+
+                <div class="wallets-grid">
+                    <div th:each="wallet : ${wallets}" th:class="'wallet-card ' + (${wallet.blocked} ? 'blocked' : '')">
+
+                        <div th:if="${wallet.blocked}" style="position: absolute; top: 1rem; right: 1rem;">
+                            <span class="badge badge-danger">BLOCKED</span>
+                        </div>
+                        <div th:unless="${wallet.blocked}" style="position: absolute; top: 1rem; right: 1rem;">
+                            <span class="badge badge-success">ACTIVE</span>
+                        </div>
+
+                        <div class="wallet-owner" th:text="${wallet.ownerName}">Owner Name</div>
+                        <div class="wallet-uuid" th:text="${wallet.uuid}">uuid-goes-here</div>
+
+                        <div class="wallet-balance">
+                            <span th:text="${wallet.balance}">0.00</span>
+                            <span style="font-size: 1rem; color: var(--text-muted);"
+                                th:text="${wallet.currency}">TL</span>
+                        </div>
+
+                        <div class="wallet-actions">
+                            <!-- Add Funds Form -->
+                            <form th:action="@{/web/wallets/{id}/funds(id=${wallet.uuid})}" method="post"
+                                style="display: flex; gap: 0.5rem; flex: 1;">
+                                <input type="number" name="amount" class="form-control" placeholder="Amount" min="1"
+                                    step="0.01" style="padding: 0.4rem; font-size: 0.875rem;" required>
+                                <button type="submit" class="btn btn-primary btn-sm" th:disabled="${wallet.blocked}">Add
+                                    Funds</button>
+                            </form>
+                        </div>
+
+                        <div class="flex justify-between items-center mt-4">
+                            <a th:href="@{/web/wallets/{id}/logs(id=${wallet.uuid})}"
+                                class="btn btn-outline btn-sm">View Logs</a>
+
+                            <form th:action="@{/web/wallets/{id}/block(id=${wallet.uuid})}" method="post">
+                                <button type="submit"
+                                    th:class="'btn btn-sm ' + (${wallet.blocked} ? 'btn-success' : 'btn-danger')"
+                                    th:style="${wallet.blocked} ? 'background-color: var(--primary); color: white;' : ''"
+                                    th:text="${wallet.blocked} ? 'Unblock' : 'Block'">
+                                    Toggle Block
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(wallets)}"
+                        style="grid-column: 1 / -1; padding: 3rem; text-align: center; color: var(--text-muted); background: white; border-radius: var(--radius); border: 1px dashed var(--border);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                            style="margin: 0 auto 1rem; opacity: 0.5;">
+                            <rect width="20" height="14" x="2" y="5" rx="2" />
+                            <line x1="2" x2="22" y1="10" y2="10" />
+                        </svg>
+                        <p>No wallets found. Create one to get started!</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
